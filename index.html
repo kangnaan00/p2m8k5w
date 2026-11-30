@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>앰플레이그라운드 방문확인증</title>
+<style>
+/* ── 디자인 잠금 영역: CSS 수정 금지 ───────────── */
+* { margin:0; padding:0; box-sizing:border-box; }
+body { font-family:'Pretendard','Apple SD Gothic Neo','Malgun Gothic',sans-serif; background:#f0f2f4; }
+.wrap { display:flex; gap:24px; padding:24px; align-items:flex-start; }
+.panel { width:390px; flex:none; background:#fff; border-radius:14px; padding:22px; box-shadow:0 2px 10px rgba(0,0,0,.08); }
+.panel h2 { font-size:17px; margin-bottom:4px; }
+.panel .sub { color:#888; font-size:13px; margin-bottom:14px; }
+.panel label { display:block; font-size:13px; font-weight:700; color:#555; margin:12px 0 4px; }
+.panel input, .panel select, .panel textarea { width:100%; font-size:14px; padding:8px 10px; border:1.5px solid #ddd; border-radius:8px; font-family:inherit; }
+.panel textarea { height:56px; resize:vertical; }
+.panel button { width:100%; margin-top:18px; padding:13px; font-size:16px; font-weight:800; color:#fff; background:#111; border:0; border-radius:10px; cursor:pointer; }
+.panel .hint { font-size:12.5px; color:#777; margin-top:10px; line-height:1.6; }
+/* 방문증 본체 */
+.pass { width:900px; height:1300px; background:#fff; position:relative; overflow:hidden; flex:none; box-shadow:0 2px 14px rgba(0,0,0,.12); }
+.wm { position:absolute; top:50%; left:50%; transform:translate(-50%,-50%) rotate(-18deg); width:1200px; opacity:.04; z-index:0; }
+.page { position:relative; z-index:1; padding:56px 64px; height:100%; display:flex; flex-direction:column; }
+.top { display:flex; justify-content:space-between; align-items:center; }
+.top .logo-text { font-size:28px; font-weight:900; letter-spacing:-0.5px; }
+.top .logo-text span { color:#00CC00; }
+.top .tag { font-size:17px; font-weight:700; color:#666; letter-spacing:2px; }
+.title { margin-top:52px; }
+.title .brand { font-size:52px; font-weight:900; letter-spacing:-1px; line-height:1.1; }
+.title .branch { display:inline-block; margin-left:14px; background:#000; color:#00FF00; font-size:27px; font-weight:800; padding:6px 20px; border-radius:12px; vertical-align:10px; }
+.title .roman { font-size:19px; font-weight:700; color:#999; margin-top:6px; letter-spacing:1px; }
+.title .sub { margin-top:14px; font-size:30px; font-weight:800; color:#111; }
+.hr { height:5px; background:#00DD00; border-radius:3px; margin:34px 0 8px; }
+.row { padding:24px 4px; border-bottom:1.5px solid #eee; display:flex; align-items:baseline; }
+.row .lab { width:200px; flex:none; font-size:19px; font-weight:800; color:#999; }
+.row .val { font-size:29px; font-weight:800; color:#111; line-height:1.45; }
+.steps { margin-top:24px; background:#f6f7f8; border-radius:10px; padding:15px 20px; font-size:18px; font-weight:700; color:#333; line-height:1.5; }
+.alert { margin-top:28px; background:#F2FFEF; border-left:9px solid #00CC00; border-radius:10px; padding:22px 26px; }
+.alert .ko { font-size:22px; font-weight:800; line-height:1.5; }
+.addr { margin-top:auto; background:#000; color:#fff; border-radius:16px; padding:28px 30px; display:flex; align-items:center; }
+.addr .addrL { flex:1; min-width:0; }
+.addr .nm { font-size:22px; font-weight:800; color:#00FF00; margin-bottom:8px; }
+.addr .en { font-size:22px; font-weight:800; line-height:1.35; }
+.addr .ko { font-size:17px; font-weight:600; color:#bbb; margin-top:6px; }
+.addr .ct { font-size:16px; color:#8ef58e; margin-top:9px; font-weight:700; }
+.addr .addrR { flex:none; width:140px; text-align:center; margin-left:18px; }
+.addr .addrR img { width:130px; height:130px; background:#fff; border-radius:10px; padding:5px; }
+.addr .addrR div { font-size:12px; color:#9f9; margin-top:4px; font-weight:700; }
+.foot { margin-top:22px; display:flex; justify-content:space-between; font-size:15px; font-weight:600; color:#aaa; }
+@media print {
+  body { background:#fff; }
+  .panel { display:none; }
+  .wrap { padding:0; }
+  .pass { box-shadow:none; page-break-inside:avoid; }
+  @page { size:900px 1300px; margin:0; }
+}
+/* ── 디자인 잠금 끝 ── */
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="panel">
+    <h2>앰플레이그라운드 방문확인증</h2>
+    <div class="sub">M.PLAYGROUND — 지점을 선택하고 정보를 입력하세요</div>
+
+    <label>지점</label>
+    <select id="branch" onchange="pickBranch()"></select>
+
+    <label>계정 (@ 없이)</label>
+    <input id="handle" value="" placeholder="예: influencer_id" oninput="render()">
+
+    <label>방문 일시</label>
+    <input id="dt" value="" placeholder="예: 2026.12.07 (일) 14:00" oninput="render()">
+
+    <label>제공 상품</label>
+    <textarea id="gift" oninput="render()"></textarea>
+
+    <label>담당 계정 (문의 DM)</label>
+    <input id="contact" value="@seoullink_3" oninput="render()">
+
+    <label>주소 (직접 수정 가능)</label>
+    <input id="addrKo" value="" oninput="render()">
+
+    <label>발행일</label>
+    <input id="issued" value="" oninput="render()">
+
+    <button onclick="window.print()">🖨️ 이미지 / PDF로 저장</button>
+    <div class="hint">
+      저장: 버튼 클릭 → 인쇄 창에서 "PDF로 저장" 선택.<br>
+      주소는 직접 수정 가능합니다.<br>
+      ⚠️ 방문확인증은 제공 내역 협의 완료 후에만 발급하세요.
+    </div>
+  </div>
+
+  <div class="pass" id="pass"></div>
+</div>
+
+<script>
+const BRANCHES = {
+  "광주충장로점": {
+    en: "Gwangju Chungjangno",
+    addr_ko: "광주광역시 동구 충장로 (주소 입력)",
+    gift: "앰플레이그라운드 체험 제공"
+  },
+  "대구점": {
+    en: "Daegu",
+    addr_ko: "대구광역시 (주소 입력)",
+    gift: "앰플레이그라운드 체험 제공"
+  },
+  "안산점": {
+    en: "Ansan",
+    addr_ko: "경기도 안산시 (주소 입력)",
+    gift: "앰플레이그라운드 체험 제공"
+  },
+  "안성점": {
+    en: "Anseong",
+    addr_ko: "경기도 안성시 (주소 입력)",
+    gift: "앰플레이그라운드 체험 제공"
+  },
+  "성수점": {
+    en: "Seongsu",
+    addr_ko: "서울 성동구 연무장길 77 · 영업 10:00~22:00",
+    gift: "앰플레이그라운드 체험 제공"
+  },
+  "홍대입구점": {
+    en: "Hongdae",
+    addr_ko: "서울 마포구 (주소 입력)",
+    gift: "앰플레이그라운드 체험 제공"
+  },
+  "명동센트럴점": {
+    en: "Myeongdong Central",
+    addr_ko: "서울 중구 (주소 입력)",
+    gift: "앰플레이그라운드 체험 제공"
+  },
+  "건대점": {
+    en: "Konkuk",
+    addr_ko: "서울 광진구 (주소 입력)",
+    gift: "앰플레이그라운드 체험 제공"
+  }
+};
+
+const LOGO_WM = `<svg viewBox="0 0 400 80" fill="none" xmlns="http://www.w3.org/2000/svg"><text x="0" y="62" font-family="Pretendard,Apple SD Gothic Neo,sans-serif" font-size="72" font-weight="900" fill="#000" letter-spacing="-2">앰플레이그라운드</text></svg>`;
+
+function el(id){ return document.getElementById(id); }
+
+function pickBranch(){
+  const br = BRANCHES[el("branch").value];
+  el("gift").value = br.gift;
+  el("addrKo").value = br.addr_ko;
+  render();
+}
+
+function render(){
+  const brn = el("branch").value;
+  const br = BRANCHES[brn] || {};
+  const mapsUrl = "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(el("addrKo").value);
+  const qrSrc = "https://api.qrserver.com/v1/create-qr-code/?size=260x260&data=" + encodeURIComponent(mapsUrl);
+
+  el("pass").innerHTML = `
+  <div class="wm">${LOGO_WM}</div>
+  <div class="page">
+    <div class="top">
+      <div class="logo-text">M.PLAY<span>GROUND</span></div>
+      <div class="tag">VISIT PASS · 방문확인증</div>
+    </div>
+    <div class="title">
+      <span class="brand">앰플레이그라운드</span><span class="branch">${brn}</span>
+      <div class="roman">M.PLAYGROUND · ${br.en||""}</div>
+      <div class="sub">방문확인증</div>
+    </div>
+    <div class="hr"></div>
+    <div class="row">
+      <div class="lab">계정</div>
+      <div class="val">@${el("handle").value||"계정 입력"}</div>
+    </div>
+    <div class="row">
+      <div class="lab">방문 일시</div>
+      <div class="val">${el("dt").value||"일시 입력"}</div>
+    </div>
+    <div class="row" style="border-bottom:none">
+      <div class="lab">제공 상품</div>
+      <div class="val">${el("gift").value||"제공 상품 입력"}</div>
+    </div>
+    <div class="steps">① 매장 방문 → ② 직원에게 본 확인서 제시 → ③ 촬영 → ④ 카운터에서 상품 수령</div>
+    <div class="alert">
+      <div class="ko">⚠️ 제품 증정을 받으시려면, 촬영 후 반드시 본 확인서를 카운터 직원에게 제시해 주시기 바랍니다.</div>
+    </div>
+    <div class="addr">
+      <div class="addrL">
+        <div class="nm">📍 M.PLAYGROUND ${brn}</div>
+        <div class="en">${br.en||""}</div>
+        <div class="ko">${el("addrKo").value||""}</div>
+        <div class="ct">💬 문의 (Instagram DM): ${el("contact").value}</div>
+      </div>
+      <div class="addrR">
+        <img src="${qrSrc}">
+        <div>QR로 지도 열기</div>
+      </div>
+    </div>
+    <div class="foot">
+      <span>M.PLAYGROUND × SEOUL LINK</span>
+      <span>${el("issued").value}</span>
+    </div>
+  </div>`;
+}
+
+// 초기화
+el("branch").innerHTML = Object.keys(BRANCHES).map(n => `<option>${n}</option>`).join("");
+el("issued").value = "발행 " + new Date().toISOString().slice(0,10).replaceAll("-",".") + " · SEOUL LINK";
+el("branch").value = "성수점";
+pickBranch();
+</script>
+</body>
+</html>
