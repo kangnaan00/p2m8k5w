@@ -71,9 +71,6 @@ body { font-family:'Pretendard','Apple SD Gothic Neo','Malgun Gothic',sans-serif
     <label>방문 일시</label>
     <input id="dt" value="" placeholder="예: 2026.12.07 (일) 14:00" oninput="render()">
 
-    <label>제공 상품</label>
-    <textarea id="gift" oninput="render()"></textarea>
-
     <label>담당 계정 (문의 DM)</label>
     <input id="contact" value="@seoullink_3" oninput="render()">
 
@@ -144,7 +141,6 @@ function el(id){ return document.getElementById(id); }
 
 function pickBranch(){
   const br = BRANCHES[el("branch").value];
-  el("gift").value = br.gift;
   el("addrKo").value = br.addr_ko;
   render();
 }
@@ -175,10 +171,6 @@ function render(){
     <div class="row">
       <div class="lab">방문 일시</div>
       <div class="val">${el("dt").value||"일시 입력"}</div>
-    </div>
-    <div class="row" style="border-bottom:none">
-      <div class="lab">제공 상품</div>
-      <div class="val">${el("gift").value||"제공 상품 입력"}</div>
     </div>
     <div class="steps">① 매장 방문 → ② 직원에게 본 확인서 제시 → ③ 촬영 → ④ 카운터에서 상품 수령</div>
     <div class="alert">
